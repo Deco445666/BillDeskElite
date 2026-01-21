@@ -138,7 +138,8 @@ const THEME = {
   dim: '#666666'
 };
 
-const LuxuryCard = ({ item, onPress }) => {
+const LuxuryCard = React.memo(({ item, onPress }) => {
+  // console.log(`Rendering LuxuryCard: ${item.bankName}`);
   return (
     <div style={{ width: width, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '10px' }}>
       <TouchableOpacity activeOpacity={0.9} onPress={() => onPress(item)} style={{width: '100%'}}>
@@ -169,7 +170,7 @@ const LuxuryCard = ({ item, onPress }) => {
       </TouchableOpacity>
     </div>
   );
-};
+});
 
 export default function App() {
   const [cards, setCards] = useState([]);
@@ -184,6 +185,12 @@ export default function App() {
         { id: '1', bankName: 'Axis Bank', number: '4598123456789012', name: 'User Name', expiry: '12/25', email: 'a@b.com', phone: '123' },
         { id: '2', bankName: 'HDFC Bank', number: '5598123456789012', name: 'JANE DOE', expiry: '11/24', email: 'jane@example.com', phone: '9876543210' }
     ]);
+  }, []);
+
+  // Performance optimization: Memoized callback to prevent unnecessary re-renders of LuxuryCard
+  const handleCardPress = React.useCallback((c) => {
+    setActive(c);
+    Alert.prompt("Amount", "", [{text:'Cancel'},{text:'OK', onPress: t=>{if(t){setAmt(t); setView('PAY')}}}]);
   }, []);
 
   const save = (data) => {
@@ -247,7 +254,7 @@ export default function App() {
                 <FlatList 
                     horizontal
                     data={cards}
-                    renderItem={({item, index}) => <LuxuryCard item={item} index={index} onPress={c=>{setActive(c); Alert.prompt("Amount", "", [{text:'Cancel'},{text:'OK', onPress: t=>{if(t){setAmt(t); setView('PAY')}}}]);}} />}
+                    renderItem={({item, index}) => <LuxuryCard item={item} index={index} onPress={handleCardPress} />}
                     ListEmptyComponent={<Text style={{color:'#444', textAlign:'center', marginTop:'50px', width: '100%'}}>NO CARDS</Text>}
                 />
             </div>
